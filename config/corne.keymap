@@ -8,7 +8,47 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/bt.h>
 
+// tmux pane shortcuts (P_ = pane). Each sends the prefix (Ctrl+b), then one key.
+#define P_SPLIT_LR &tmux PRCNT  // split left/right
+#define P_SPLIT_TB &tmux DQT    // split top/bottom
+#define P_LEFT     &tmux LEFT   // move to the pane on the left
+#define P_DOWN     &tmux DOWN   // move to the pane below
+#define P_UP       &tmux UP     // move to the pane above
+#define P_RIGHT    &tmux RIGHT  // move to the pane on the right
+#define P_KILL     &tmux X      // kill pane (tmux asks y/n to confirm)
+#define P_ZOOM     &tmux Z      // zoom pane to full window, and back
+#define P_RESIZE_L &tmux LC(LEFT)   // resize pane by 1 cell, to the left
+#define P_RESIZE_D &tmux LC(DOWN)   // resize pane by 1 cell, downward
+#define P_RESIZE_U &tmux LC(UP)     // resize pane by 1 cell, upward
+#define P_RESIZE_R &tmux LC(RIGHT)  // resize pane by 1 cell, to the right
+
 / {
+        macros {
+                // Sends the tmux prefix (Ctrl+b), then the key given as parameter.
+                // Usage: &tmux PRCNT
+                tmux: tmux {
+                        compatible = "zmk,behavior-macro-one-param";
+                        #binding-cells = <1>;
+                        wait-ms = <30>;
+                        tap-ms = <30>;
+                        bindings
+                                = <&macro_press &kp LCTRL>
+                                , <&macro_tap &kp B>
+                                , <&macro_release &kp LCTRL>
+                                , <&macro_param_1to1>
+                                , <&macro_tap &kp MACRO_PLACEHOLDER>
+                                ;
+                };
+        };
+
+        conditional_layers {
+                compatible = "zmk,conditional-layers";
+                tri_layer {
+                        if-layers = <1 2>;
+                        then-layer = <3>;
+                };
+        };
+
         keymap {
                 compatible = "zmk,keymap";
 
@@ -26,15 +66,20 @@
                         >;
                 };
                 lower_layer {
+// W-L / W-R = Super+Left / Super+Right (tile window to left / right half)
+// W-T / W-B = Super+Numpad 8 / Super+Numpad 2 (tile window to top / bottom half)
+// WTL / WBL / WTR / WBR = Super+Numpad 7 / 1 / 9 / 3
+//   (tile window to top-left / bottom-left / top-right / bottom-right quarter)
+// C-b = tmux prefix
 // -----------------------------------------------------------------------------------------
 // |  TAB |  1  |  2  |  3  |  4  |  5  |   |   6  |  7  |  8  |  9  |  0  | BSPC |
-// |      | BT1 | BT2 | BT3 | BT4 | BT5 |   |  LFT | DWN |  UP | RGT |     |      |
-// | LCTRL|     |     |     |     |     |   | BTCLR|     |     |     |     |      |
+// |      |     | W-L | W-T | W-B | W-R |   |  LFT | DWN |  UP | RGT |     |      |
+// | LCTRL| C-b | WTL | WBL | WTR | WBR |   | BTCLR| BT1 | BT2 | BT3 | BT4 |      |
 //                    | GUI |     | SPC |   |  ENT |     | ALT |
                         bindings = <
    &kp TAB    &kp N1       &kp N2       &kp N3       &kp N4       &kp N5         &kp N6   &kp N7   &kp N8 &kp N9    &kp N0 &kp BSPC
-   &trans &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4   &kp LEFT &kp DOWN &kp UP &kp RIGHT &trans &trans
-   &kp LCTRL  &trans       &trans       &trans       &trans       &trans     &bt BT_CLR    &trans   &trans &trans    &trans &trans
+   &trans     &trans       &kp LG(LEFT)  &kp LG(KP_N8) &kp LG(KP_N2) &kp LG(RIGHT) &kp LEFT &kp DOWN &kp UP &kp RIGHT &trans &trans
+   &kp LCTRL  &kp LC(B)    &kp LG(KP_N7) &kp LG(KP_N1) &kp LG(KP_N9) &kp LG(KP_N3) &bt BT_CLR &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &trans
                                     &kp LGUI     &trans       &kp SPACE      &kp RET  &trans   &kp RALT
                         >;
                 };
@@ -50,6 +95,22 @@
    &kp LSHFT &trans   &trans &trans   &trans   &trans      &kp MINUS &kp EQUAL &kp LBKT  &kp RBKT &kp BSLH &kp GRAVE
    &kp LCTRL &trans   &trans &trans   &trans   &trans      &kp UNDER &kp PLUS  &kp LBRC  &kp RBRC &kp PIPE &kp TILDE
                              &kp LGUI &trans   &kp SPACE   &kp RET   &trans    &kp RALT
+                        >;
+                };
+
+                adjust_layer {
+// Active while LWR and RSE are both held (see conditional_layers above).
+// -----------------------------------------------------------------------------------------
+// P_* = tmux pane shortcuts, defined at the top of this file.
+// |      |     |     |     |     | P_LR |   |      |      |      |      |     |      |
+// |      | RS_L |     | RS_U | RS_D | RS_R |   | P_LT | P_DN | P_UP | P_RT |     | P_TB |
+// |      | P_ZM | P_KL |   |     |      |   |      |      |      |      |     |      |
+//                    |     |     |     |   |     |     |     |
+                        bindings = <
+   &trans &trans     &trans &trans     &trans     P_SPLIT_LR   &trans &trans &trans &trans  &trans &trans
+   &trans P_RESIZE_L &trans P_RESIZE_U P_RESIZE_D P_RESIZE_R   P_LEFT P_DOWN P_UP   P_RIGHT &trans P_SPLIT_TB
+   &trans P_ZOOM     P_KILL &trans     &trans     &trans       &trans &trans &trans &trans  &trans &trans
+                        &trans &trans &trans   &trans &trans &trans
                         >;
                 };
         };
