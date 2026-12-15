@@ -33,7 +33,7 @@ Release the thumb key and you are back on the base layer. A blank cell in the ta
 ```
 | TAB  |  1  |  2  |  3  |  4  |  5  |   |  6    |  7  |  8  |  9  |  0  | BSPC |
 |      |     | W-L | W-T | W-B | W-R |   | LEFT  | DWN | UP  | RGT |     |      |
-| CTRL | C-b | WTL | WBL | WTR | WBR |   | BTCLR | BT1 | BT2 | BT3 | BT4 |      |
+| CTRL | P_# | WTL | WBL | WTR | WBR |   | BTCLR | BT1 | BT2 | BT3 | BT4 |      |
                    | GUI |     | SPC |   | ENT   |     | ALT |
 ```
 
@@ -59,9 +59,9 @@ These move the focused window on the Linux desktop (Ubuntu's Tiling Assistant).
 
 The top/bottom halves and the quarters use numpad shortcuts. If they do nothing, try turning Num Lock on, or rebind them in the Tiling Assistant settings and update the keymap to match.
 
-### tmux prefix
+### tmux pane numbers
 
-`LWR` + `Z` sends `Ctrl+b`, the tmux prefix. Follow it with any tmux key, for example `LWR` + `Z`, then `c` for a new window. See `tmux.md` for the full list of tmux keys.
+`LWR` + `Z` sends `Ctrl+b` then `q`, which makes tmux show a number on every pane for a moment. Keep `LWR` held and press that number on the top row to jump to the pane. See `tmux.md` for the full list of tmux keys.
 
 ### Bluetooth
 
@@ -95,7 +95,7 @@ Every key on this layer sends the tmux prefix (`Ctrl+b`) and then one more key, 
 
 ```
 |      |      |      |      |      | P_LR |   |      |      |      |      |     |      |
-|      | RS_L |      | RS_U | RS_D | RS_R |   | P_LT | P_DN | P_UP | P_RT |     | P_TB |
+|      |      | RS_L | RS_U | RS_D | RS_R |   | P_LT | P_DN | P_UP | P_RT |     | P_TB |
 |      | P_ZM | P_KL |      |      |      |   |      |      |      |      |     |      |
 ```
 
@@ -107,7 +107,7 @@ Every key on this layer sends the tmux prefix (`Ctrl+b`) and then one more key, 
 | `J`                 | Move to the pane below             | `↓`                    |
 | `K`                 | Move to the pane above             | `↑`                    |
 | `L`                 | Move to the pane on the right      | `→`                    |
-| `A`                 | Resize pane left by 1 cell         | `Ctrl+←`               |
+| `S`                 | Resize pane left by 1 cell         | `Ctrl+←`               |
 | `D`                 | Resize pane up by 1 cell           | `Ctrl+↑`               |
 | `F`                 | Resize pane down by 1 cell         | `Ctrl+↓`               |
 | `G`                 | Resize pane right by 1 cell        | `Ctrl+→`               |
